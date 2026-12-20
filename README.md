@@ -2,42 +2,42 @@ Copyright KernelKatio
 
 # PS5 14.22 Security Research
 
-Reverse-Engineering und WebKit-Exploit-Research auf der eigenen PlayStation 5
-(Firmware 14.22) - Harness, Testflaechen, Kernel-Analyse und Dokumentation.
+Reverse engineering and WebKit exploit research on our own PlayStation 5
+(firmware 14.22) - harness, test surfaces, kernel analysis and documentation.
 
-> Eigenes Geraet, eigene Forschung. Keine Secrets in diesem Repo.
+> Own console, own research. No secrets in this repository.
 
 ---
 
-## Was hier drin ist
+## Contents
 
 ```
-harness/Kerlapse.html     komplette Test-Harness (ein HTML-Artefakt, inline Module)
-tests/                    Node-Tests der Harness-Module
-docs/                     Reports + NEURAL_MAP (laufendes Forschungs-Log)
-canaries/CANARIES.md      Katalog aller 49 Canary-Arme
-kernel/relapse1422.js     13-Stage-Kernel-Kette (dry-run, fuer 14.22)
+harness/Kerlapse.html     full test harness (single HTML artifact, inline modules)
+tests/                    Node tests for the harness modules
+docs/                     reports + NEURAL_MAP (running research log)
+canaries/CANARIES.md      catalogue of all canary arms
+kernel/relapse1422.js     13-stage kernel chain (dry-run, for 14.22)
 ```
 
-## Umgebung (PS5 14.22, gemessen)
+## Environment (PS5 14.22, measured)
 
-- WebKit 605.1.15 / 616-Fork, Safari-17.0-Basis
-- **JIT/DFG/FTL aus**, kein WebAssembly, kein SharedArrayBuffer, kein WebGL/WebGPU,
-  kein OffscreenCanvas, kein ServiceWorker/indexedDB
-- Allokator: TZone/libpas, `USE_ISO_MALLOC` OFF
-- Browser: User-Guide-WebKit, gesteuert ueber eine lokale Bridge (Registry-Kommandos
-  als JSON, Ergebnisse als Beacons)
+- WebKit 605.1.15 / 616 fork, Safari 17.0 base
+- **JIT/DFG/FTL off**, no WebAssembly, no SharedArrayBuffer, no WebGL/WebGPU,
+  no OffscreenCanvas, no ServiceWorker/indexedDB
+- Allocator: libpas (`USE_ISO_MALLOC` off, `PAS_ENABLE_ISO` 0)
+- Browser: User-Guide WebKit, driven over a local bridge (registry commands
+  as JSON, results as beacons)
 
-## Harness-Module (Auszug)
+## Harness modules (excerpt)
 
-- **PointerCls / PointerProbe** - Same-Type-Reclaim-Messungen auf Canvas-Objekten
+- **PointerProbe** - same-type reclaim measurements on canvas objects
   (transformScan, matrix, ffRun/ffRace, sfRun, xmlRun, gateRun, mabRun, pairScan/pairWatch, dazCheck)
-- **OobProbe** - Decoder-Overread-Suiten (webp, apng, gif, gifsweep, apngv674, v674exact)
-  mit gehaertetem Pointer-Filter (user_stack, mmap_heap, gigacage, kernel, GBASE, DL_AREA, JSC)
-- **KLT** - reload-persistente Crash-Triage (letzte Stage ueberlebt einen Page-Tod)
-- **KLDIAG / KSCAN / KLMEM / KLO** - Diagnose-Queue, seeded Bug-Scanner, Speicher-Checks, Optimizer
-- **KLF** - forensischer Ring-Buffer (Snapshot/Resume/Diff, reload-persistent)
-- **KL_CANARY** - 49 einzeln selektierbare Arme, siehe `canaries/CANARIES.md`
+- **OobProbe** - decoder over-read suites (webp, apng, gif, gifsweep, apngv674, v674exact)
+  with a hardened pointer filter (user_stack, mmap_heap, gigacage, kernel, GBASE, DL_AREA, JSC)
+- **KLT** - reload-persistent crash triage (last stage survives a page death)
+- **KLDIAG / KSCAN / KLMEM / KLO** - diagnostics queue, seeded bug scanner, memory checks, optimizer
+- **KLF** - forensic ring buffer (snapshot/resume/diff, reload-persistent)
+- **KL_CANARY** - selectable arms, see `canaries/CANARIES.md`
 
 ## Tests
 
@@ -46,36 +46,36 @@ node tests/check-scripts.js harness/Kerlapse.html
 node tests/pprobe-test.js harness/Kerlapse.html
 ```
 
-Erwartung: `0 with syntax errors` und `ALL: PASS`.
+Expected: `0 with syntax errors` and `ALL: PASS`.
 
-## Nutzung auf der Konsole
+## Using it on the console
 
-Die Seite wird ueber einen kleinen Bridge-Server im lokalen Netz an die PS5 ausgeliefert
-(PS5 -> User Guide -> eigene Seite). Kommandos erreichen die Page als Registry-JSON
-(`{"fn":"<Registry-Funktion>","args":[...]}`) oder mit opt-in Prefix `eval:<code>`;
-Ergebnisse kommen als Beacons (`navigator.sendBeacon('/send_result', ...)`) zurueck.
+The page is served to the PS5 over a small bridge server on the local network
+(PS5 -> User Guide -> our page). Commands reach the page as registry JSON
+(`{"fn":"<Registry function>","args":[...]}`) or with the opt-in prefix `eval:<code>`;
+results come back as beacons (`navigator.sendBeacon('/send_result', ...)`).
 
 ```js
-Registry.kl_canary_list()                       // alle 49 Arme
+Registry.kl_canary_list()
 Registry.kl_canary_arm_name("wb", "weakptr_sweep")
 OobProbe.run({ suite: "v674exact" })
 ```
 
-## Ergebnis-Stand
+## Result status
 
-- Canvas-2D-UAF triggert live; Same-Type-Reclaim stabil (shared state)
-- 49 Canaries gemessen: **kein JS-sichtbarer Pointer-Leak** bisher
-- Kernel 14.22 vollstaendig vermessen (siehe `docs/KERNEL-14.22.md`),
-  13-Stage-Kette gegen verifizierte Offsets umgebaut
-- Alle Details im laufenden Log `docs/NEURAL_MAP/NM-Findings.md`
+- Canvas-2D UAF triggers live; same-type reclaim is stable (shared state)
+- All canary arms measured: **no JS-visible pointer leak** so far
+- Kernel 14.22 fully mapped (see `docs/KERNEL-14.22.md`),
+  13-stage chain rebuilt against verified offsets
+- Full details in `docs/NEURAL_MAP/NM-Findings.md`
 
-## Herkunft
+## Provenance
 
-Fuer die Kern-Sequenz der Harness gibt es ein oeffentliches Vorbild: `arw.js` aus
-zecoxao.github.io/motosquid (PS5 14.00, WebKit-Stufe bis JS arb R/W). Unser Code ist
-eigenstaendig, die Analyse dazu steht im Vault.
+For the core sequence of the harness there is a public reference:
+`arw.js` from zecoxao.github.io/motosquid (PS5 14.00, WebKit stage up to
+JS arbitrary R/W). Our code is independent; the analysis is in the vault.
 
 ## Disclaimer
 
-Nur fuer die eigene Konsole und die eigene Forschung. Alles hier ist Mess- und
-Analysecode fuer ein selbst kontrolliertes Geraet.
+For our own console and our own research only. Everything here is
+measurement and analysis code for a device we control.

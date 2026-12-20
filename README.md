@@ -19,12 +19,12 @@ canaries/CANARIES.md      catalogue of all canary arms
 kernel/relapse1422.js     13-stage kernel chain (dry-run, for 14.22)
 ```
 
-## Environment (PS5 14.22, measured)
+## Environment (PS5 14.22; measured unless marked assumed)
 
-- WebKit 605.1.15 / 616 fork, Safari 17.0 base
+- WebKit UA 605.1.15 (frozen - says nothing about the real engine revision); Safari 17.0 base - **assumed** (harness: "PS5-Annahme"); "616 fork" - unsupported (no measurement)
 - **JIT/DFG/FTL off**, no WebAssembly, no SharedArrayBuffer, no WebGL/WebGPU,
-  no OffscreenCanvas, no ServiceWorker/indexedDB
-- Allocator: libpas (`USE_ISO_MALLOC` off, `PAS_ENABLE_ISO` 0)
+  no OffscreenCanvas (typeof/context probes) - ServiceWorker/indexedDB: not probed yet
+- Allocator: libpas, `USE_ISO_MALLOC` off, `PAS_ENABLE_ISO` 0 (read from WebKit source/cmake; the shipped binary is not fingerprinted yet - open gap)
 - Browser: User-Guide WebKit, driven over a local bridge (registry commands
   as JSON, results as beacons)
 
@@ -33,11 +33,11 @@ kernel/relapse1422.js     13-stage kernel chain (dry-run, for 14.22)
 - **PointerProbe** - same-type reclaim measurements on canvas objects
   (transformScan, matrix, ffRun/ffRace, sfRun, xmlRun, gateRun, mabRun, pairScan/pairWatch, dazCheck)
 - **OobProbe** - decoder over-read suites (webp, apng, gif, gifsweep, apngv674, v674exact)
-  with a hardened pointer filter (user_stack, mmap_heap, gigacage, kernel, GBASE, DL_AREA, JSC)
+  with a hardened pointer filter (OobProbe classes: user, kernel, cell, aligned, raw32; canary codes us/mh/gg/k/gbase/dl/jsc)
 - **KLT** - reload-persistent crash triage (last stage survives a page death)
-- **KLDIAG / KSCAN / KLMEM / KLO** - diagnostics queue, seeded bug scanner, memory checks, optimizer
+- **KLDIAG / KLSCAN / KLMEM / KLO** - diagnostics queue, seeded bug scanner, memory checks, optimizer
 - **KLF** - forensic ring buffer (snapshot/resume/diff, reload-persistent)
-- **KL_CANARY** - selectable arms, see `canaries/CANARIES.md`
+- **KLCANARY** (`Registry.kl_canary_*`) - selectable arms, see `canaries/CANARIES.md`
 
 ## Tests
 
@@ -64,8 +64,8 @@ OobProbe.run({ suite: "v674exact" })
 ## Result status
 
 - Canvas-2D UAF triggers live; same-type reclaim is stable (shared state)
-- All canary arms measured: **no JS-visible pointer leak** so far
-- Kernel 14.22 fully mapped (see `docs/KERNEL-14.22.md`),
+- All canary arms run so far: **no JS-visible pointer leak** (ab_vs_webcore not interpretable yet, some arms gate-skip)
+- Kernel 14.22 constants mapped from the ELF dumps (see `docs/KERNEL-14.22.md`),
   13-stage chain rebuilt against verified offsets
 - Full details in `docs/NEURAL_MAP/NM-Findings.md`
 

@@ -19,7 +19,7 @@ Kernel-Seite ist vollständig vermessen und die 13-Stage-Kette auf verifizierte 
 | WebKit | 7617-Ära, AppleWebKit/605.1.15, Safari/17.0 |
 | JIT / DFG / FTL | AUS (OptionsPlayStation.cmake) |
 | WebAssembly / SAB / OffscreenCanvas / WebGL | nicht vorhanden |
-| Allokator | TZone/libpas, USE_ISO_MALLOC OFF, zero-at-free (Channel-Ebene belegt) |
+| Allokator | TZone/libpas, USE_ISO_MALLOC OFF; zero-at-free nur auf den getesteten Kanaelen belegt (allokatorweit nicht bewiesen, Report-19 §4) |
 | Fonts | faktisch EINE Font - alle measureText-Breiten identisch; local() funktioniert für echte Familien (Arial/SST/serif), Generics werden abgelehnt |
 | performance.memory | existiert nicht (WebKit) |
 
@@ -28,7 +28,7 @@ Kernel-Seite ist vollständig vermessen und die 13-Stage-Kette auf verifizierte 
 **Bestätigt:**
 - Canvas-UAF via getContext-Reentranz (bitmaprenderer + alpha/desynchronized-Getter)
 - Same-Type-Reclaim (Canvas2D-Spray): Alias liest Marker über lineWidth, DOMMatrix-transform (f64-exakt), lineDash; shared State; Feld-Matrix ohne Überlappungen
-- `sameCanvas = TRUE`: der freigegebene Slot ist der Context selbst (ctx-level)
+- `sameCanvas = TRUE`: der freigegebene Slot ist der Context selbst (ctx-level) - gemessen: idx=5/24, sameVictim=false (Konsolen-Log)
 
 **Geschlossen (mit Messung):**
 | Linie | Resultat |
@@ -69,10 +69,10 @@ Kernel-Seite ist vollständig vermessen und die 13-Stage-Kette auf verifizierte 
 - **Triage (KLT):** klassifiziert beim nächsten Load DIED/HANG + letzte Stage + Build-Tag; beacons `[KLT] boot/begin/stage/end`
 - **KLDIAG:** persistente Diagnose-Queue, setzt nach Crash automatisch fort
 - **KLSCAN:** Bugscanner mit Spec-Invarianten, seeded, crash-resumierbar (2500 Iterationen, 0 Anomalien auf der PS5)
-- **KLMEM v2:** eigene Byte-Buchführung, reload-feste Checkpoints, Headroom-Probe (max 64MB einzeln, 127MB gesamt), Klassen-Probe (10 Klassen bis 32k Objekte ok)
+- **KLMEM v2:** eigene Byte-Buchführung, reload-feste Checkpoints, Headroom-Probe (max 64MB einzeln, 127MB gesamt), Klassen-Probe (allokiert pro Klasse bis maxEach; Klassen-Zuordnung erst am Fehlerpunkt unterscheidbar - Report-20 §7: unentschieden)
 - **KL_CANARY:** 7 Arme (262616, 263794, 42950, 23213, smil, css-transition, rab-transfer) - alle survived außer 262616 (TypeError)
-- **KLFORENSIC:** in Arbeit (Agent 2): Event-Ring, Stage-Ledger, Resume-Snapshots, Hex/Marker-Scan, Diff-Engine, Registry-Befehle
-- Alle lokalen Suiten grün (52 Script-Blöcke, pprobe/klt/kldiag/kscan/klmem).
+- **KLFORENSIC (KLF):** implementiert: Event-Ring, Stage-Ledger, Resume-Snapshots, Hex/Marker-Scan, Diff-Engine, Registry-Befehle (klf-test.js: 15 Checks grün)
+- Alle lokalen Suiten grün (59 Script-Blöcke, pprobe/klt/kldiag/kscan/klmem/klf).
 
 ## 7. Infrastruktur
 

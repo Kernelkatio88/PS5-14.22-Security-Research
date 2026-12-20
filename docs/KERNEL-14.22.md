@@ -2,7 +2,7 @@ Copyright KernelKatio
 
 # Kernel 14.22 - verifizierte Konstanten
 
-Alles hier ist gegen die echten ELF-Dumps der PS5 14.22 geprueft
+Alles hier ist - wo nicht anders markiert - gegen die echten ELF-Dumps der PS5 14.22 geprueft
 (`KD_14.22.elf` / `HV_14.22.elf`, lokal in `uploads/`). Die Dumps selbst sind
 nicht im Repo (Firmware-Material).
 
@@ -38,7 +38,7 @@ nicht im Repo (Firmware-Material).
 
 ## 13.60-Referenz
 
-Delta 13.60 -> 14.22 = **0** in allen geprueften Strukturen. 13.60 dient nie als
+Delta 13.60 -> 14.22 = **0** in allen geprueften Strukturen (Symbol-Adressen driften: security_flags 0x01A5C064 -> 0x01A84064, +0x28000; oid-Koordinaten sind daher nur Hypothesen). 13.60 dient nie als
 Beweis fuer 14.22, nur als Herkunfts-Referenz.
 
 ## Hypervisor 14.22
@@ -48,6 +48,6 @@ Beweis fuer 14.22, nur als Herkunfts-Referenz.
 
 ## Kette
 
-`kernel/relapse1422.js` - 13 Stages gegen diese Offsets, Dry-Run:
-`done=true, 13 Stages, OK=10, DEGRADED=3, FAIL=0`.
+`kernel/relapse1422.js` - 13 Stages; Dry-Run (Mocks, nur mit extern angehaengtem R/W und passendem `offsets/1422.js`):
+`done=true, 13 Stages, OK=10, DEGRADED=3, FAIL=0`. Ohne externen R/W-Primitiv endet die Kette an Stage 4. Oid-Koordinaten sind 14.22-unbestaetigt (13.60-Hypothesen).
 Stage 10 ist ucred-only (security_flags ist read-only).

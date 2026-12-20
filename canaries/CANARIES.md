@@ -1,9 +1,9 @@
 Copyright KernelKatio
 
-# Canary-Katalog (49 Arme)
+# Canary-Katalog (55 Arme)
 
 Aufruf: `Registry.kl_canary_arm_name("<tag>", "<id>")`
-Status: alle bisher gemessen - keiner mit Pointer-Leak; Ergebnisse im Vault.
+Status: alle Arme auf der Konsole gelaufen (einige Gate-skips) - keiner mit Pointer-Leak; ab_vs_webcore nicht interpretierbar (Umbau offen); Ergebnisse im Vault.
 
 ## Klassische Bugs / CVEs
 
@@ -74,7 +74,22 @@ Status: alle bisher gemessen - keiner mit Pointer-Leak; Ergebnisse im Vault.
 
 ## P1-P10 Flaechen (Auftragsliste)
 
+P1 waapi_deep, P2 svg_deep, P3 xslt_deep, P4 css_parser, P5 regexp_yarr,
+P6 intl_icu, P7 history_state, P8 error_stack, P9 blob_reader, P10 proxy_reflect
+(Details in den Tabellen oben)
+
 | Arm | Beschreibung |
 |---|---|
 | waapi_deep | WAAPI: rate-race, weakfin, target-null, timeline-raf |
 | svg_deep | SVG: feImage, feDisplacementMap, viewBox, Path, nested innerHTML |
+
+## GC / fillStyle / ImageData / Path2D-Ableitungen
+
+| Arm | Beschreibung |
+|---|---|
+| gc_races | GC-Race-Canaries: cssom-gc, ro-gc, track-gc, ax-gc |
+| fillstyle_canary | fillStyle-OOM nach Fremd-Reclaim klassifizieren (A-Pfad) |
+| fillstyle_min | Groessen-Diskriminator A-Pfad (dangling Pointer vs OOM-Volumen) |
+| fillstyle_size | Pixel-Groessen-Ladder fuer den A-Pfad |
+| imagedata_residual | ImageData(16,12)-Pixelbuffer nach Canvas-UAF auf Restbytes scannen |
+| path2d_reclaim | Path2D-Spray nach Canvas-UAF, gestaffelte Alias-Reads + Hex-Transform |

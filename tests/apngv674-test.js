@@ -1,3 +1,4 @@
+// Copyright KernelKatio
 // Lokaler Check der apngv674-Suite: volle Kandidatenliste, hexFull, Export (Summary/Cand/Chunks),
 // Klassifikation (gepflanzter user-Pointer + raw32) und 5 Laeufe ohne Reload auf Reproduzierbarkeit.
 const fs = require('fs');

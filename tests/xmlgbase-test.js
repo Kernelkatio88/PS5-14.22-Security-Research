@@ -1,3 +1,4 @@
+// Copyright KernelKatio
 // Einmal-Check des xml_lxgrow-Arms: DOMParser-Stub liefert einen String mit
 // gepflanztem gbase-Pointer (hi=8, lo=0x00123450), prueft r18Inspect/r18Report/Beacon-Felder.
 const fs = require('fs');

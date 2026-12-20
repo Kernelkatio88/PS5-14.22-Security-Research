@@ -1294,3 +1294,47 @@ Kstuff-NG nutzt im Kernel-Walk bereits p_fd@0x48 + fd-Tabelle+8+idx*0x30 (0x3026
 - Deutung: keine der gesweepten Klassen (144-288, 192 sicher drin) zeigt den +0x58/+0x68-Writeback. Kein Beweis fuer Abwesenheit (spaeter Write/anderes Objekt/kein Free moeglich), aber der Kanal ist mit oeffentlichen Techniken auf 14.22 nicht einfangbar.
 - FontFace-ABI-CrossRef (adri22235): CSSFontFace +0x58 m_clients, +0x68 m_wrapper - die Probes trafen exakt die Felder, die die Engine-Continuation aktualisiert.
 
+
+## 2026-12-20 (shadow_font_then - Gate-negativ, 86074ba1 geschlossen)
+- Laeufe: thenCalls=0 (ready frueh resolved); thenCalls=0 viaThis=null statusAtPatch=loaded; nach Reihenfolge-Fix (Patch vor Load-Settle): thenCalls=0 viaThis=null statusAtPatch=loading.
+- Live-Diagnose: gepatchter FontFaceSet.prototype.then feuerte nicht bei void document.fonts.ready. Deutung: ready resolved auf 14.22 nicht mit dem FontFaceSet (oder der Thenable-Check laeuft nicht ueber das JS-Prototyp-Property).
+- Per vereinbarter Regel geschlossen: nicht gatebar auf 14.22. Kein weiterer Versuch.
+
+
+## 2026-12-20 (gc_races - alle 12 Schritte ueberlebt)
+- cursor=12 survived=12; KLT end gc-races. Segmente cssom/ro/track/ax liefen ohne Page-Tod (ax ins Gate gesprungen).
+- Einordnung: survival beweist nichts bei GC-Races (Marking-Fenster nicht getroffen); WeakRef-Readbacks sind Momentaufnahmen ohne gc(). Kein Positiv-Signal, aber auch kein Negativ-Beweis.
+
+
+## 2026-12-20 (fillstyle_min - Diskriminator: dangling Pointer, kein OOM-Volumen)
+- ctrl (Same-Type, 24 Canvas gegen 24 Canvas): lw=20013 idx=13 read=ok, fill=#000000 ok -> Methode gueltig.
+- full(32 NodeList): fsm:full:lw TOD, fsm:full:fill TOD. mid(8): fsm:mid:lw TOD, fsm:mid:fill TOD. min(1): fsm:min:lw TOD. Alle KLT-bestätigt, oomNote in JEDEM Fall null (kein JS-OOM, harter WebProcess-Tod).
+- Deutung: Der Tod am State-Read ist NICHT volumenabhaengig (1 Objekt tötet identisch). OOM-Volumen als Ursache ausgeschlossen; es ist der Walk ueber den (reclaimten oder freigegebenen) State-Stack. Rest-Konfund: bei min ist Reclaim unsicher - aber das aendert die Schlussfolgerung nicht, da bei full der Reclaim durch die 32 Objekte wahrscheinlich ist und gleich stirbt.
+- min:fill offen (Cursor 7) - marginal, da lw schon toetet.
+
+
+## 2026-12-20 (Allokator-Research Agent 2 - libpas bestaetigt, AB-Negative erklaert)
+- BPlatform.h:341: fuer BPLATFORM(PLAYSTATION) explizit BENABLE_LIBPAS 1 / BUSE_LIBPAS 1; bmalloc/CMakeLists.txt:682 baut libpas mit -DPAS_BMALLOC=1. Das Dossier 'libpas=OFF' beschreibt den mitkompilierten classic-bmalloc-Code, nicht die aktive Route. Klassenliste dort = classic Sizes.h (dormant).
+- Same-Type-Reclaim bleibt haltbar: libpas index = ceil(size/16), gleicher Typ -> gleiche Size-Directory. Identitaetsbeweise (sameCanvas, State fwd/rev/lifo) sind adressbasiert, nicht klassenbasiert. libpas-Klassen entstehen lazy (1.3-Reuse), keine feste Liste; 768 bei 16-KiB-Seite ~21 Objekte.
+- AB-Negative jetzt quellenbelegt: ArrayBufferContents::tryAllocate -> Gigacage::tryMalloc -> bmalloc HeapKind::PrimitiveGigacage = getrennter auxiliary Heap (auch bei GIGACAGE_ENABLED 0). Erklaert alle AB-Reclaim-Negative, waehrend NodeList/Vektoren (Haupt-Heap) den Canvas-Slot reclaimten.
+- IsoHeap: USE_ISO_MALLOC OFF bestaetigt, PAS_ENABLE_ISO 0. 'TZone' existiert in 7617.1.11 nicht (IsoHeap.h); TZone ist spaeterer Upstream-Name.
+
+
+## 2026-12-20 (14.00-Referenzpfad Agent 1 - CSSFontFace-UAF 312202)
+- Bug: CSSFontFace-UAF (192B), WebKit 312202 - FontFaceSet::load haelt matchingFaces als Vector<std::reference_wrapper<CSSFontFace>>; synchrone loaded-Aufloesung -> Get(FontFace,'then') -> Getter entfernt @font-face-Regel, Layout, 2000x AB(192)-Spray; Engine schreibt m_clients(+0x58)/m_wrapper(+0x68).
+- Fix: db05eacaeb0c -> Vector<Ref<CSSFontFace>>; Cherry-pick 8514980 am 2026-04-16 auf safari-7624-branch, 5f0480f am 2026-05-25; weitere verwandte Fixes bis Sept 2026 (u.a. 3230087f). CVE-2026-43715 = Bug 313577, Safari 26.5.2 am 2026-06-29.
+- 14.22-Status: NICHT nachweisbar tot. Trigger feuert, Reclaim nicht. Oeffentliche safari-7617-branch hat keinen der 2026er Font-Fixes; Sony-Backport UNBELEGT. 1-Day-Potential: ja, falls kein Backport (Fix seit April 2026 oeffentlich, vor 14.00/14.22-Release).
+- Skydoys '14.20+ patched' bleibt damit COMMUNITY/unverifiziert.
+
+
+## 2026-12-20 (KL_ORACLE auf der Konsole - Kontrolle validiert, Fremdtyp tot bei attrs)
+- oracle_probe([spray canvas]) nach Fix (frischer UAF statt stale Alias): alle 5 Stufen read=ok, lw=7005 (Marker des Canvas-Sprays) -> Orakel erkennt Same-Type-Reclaim.
+- oracle_probe([spray nodelist]) mit frischem UAF: Page-Tod bereits bei arm=1 field=attrs (getContextAttributes). Frueher beobachtete attrs-Ueberlebensfaelle gelten damit nicht generell - bei frischem NodeList-Reclaim stirbt sogar m_settings.
+- Nebenbei: oracle_probe nahm vorher window.alias aus einem frueheren Lauf (= stale, Defaults) - gefixt: opts.fresh default true -> KL_V9_FIX.reset()+triggerUAF vor jedem Lauf.
+
+
+## 2026-12-21 (nacht: Orakel-Tabelle komplett)
+- oracle_probe string: Page-Tod bei arm=1 field=attrs - wie NodeList. Fremdtyp-Reclaim killt bereits den sichersten Read; Same-Type-Canvas ueberlebt alle 5 Stufen mit Marker (lw=7005).
+- Orakel-Tabelle: canvas=ok/5, nodelist=TOD@attrs, string=TOD@attrs.
+- Regel fuer OOM-Nachrichten: Push ans iPhone nur, wenn die Page nach einem OOM NICHT selbst wieder bootet (OK-Druck noetig); Auto-Reboot wird nicht gemeldet.
+

@@ -77,7 +77,7 @@ JS arbitrary R/W). Our code is independent; the analysis is in the vault.
 
 ## Team
 
-**The Core Dumper** - KernelKatio (Kernelkatio88) with OVERDRIVE (cloudx99) as contributor.
+**The Core Dumper** - KernelKatio (Kernelkatio88) with OVERDRIVE (cloudx99) as contributor and Skydoy as research partner.
 
 ## Disclaimer
 

@@ -75,6 +75,10 @@ For the core sequence of the harness there is a public reference:
 `arw.js` from zecoxao.github.io/motosquid (PS5 14.00, WebKit stage up to
 JS arbitrary R/W). Our code is independent; the analysis is in the vault.
 
+## Team
+
+**The Core Dumper** - KernelKatio (Kernelkatio88) with OVERDRIVE (cloudx99) as contributor.
+
 ## Disclaimer
 
 For our own console and our own research only. Everything here is

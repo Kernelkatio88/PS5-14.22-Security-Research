@@ -1,3 +1,5 @@
+Copyright KernelKatio
+
 # Canary-Katalog (49 Arme)
 
 Aufruf: `Registry.kl_canary_arm_name("<tag>", "<id>")`

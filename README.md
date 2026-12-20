@@ -1,3 +1,5 @@
+Copyright KernelKatio
+
 # PS5 14.22 Security Research
 
 Reverse-Engineering und WebKit-Exploit-Research auf der eigenen PlayStation 5

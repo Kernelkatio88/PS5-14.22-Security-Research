@@ -1,3 +1,5 @@
+Copyright KernelKatio
+
 # Kernel 14.22 - verifizierte Konstanten
 
 Alles hier ist gegen die echten ELF-Dumps der PS5 14.22 geprueft

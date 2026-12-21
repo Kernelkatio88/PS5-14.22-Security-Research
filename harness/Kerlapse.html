@@ -4586,7 +4586,7 @@ setTimeout(function(){clearInterval(window.KL_FF15_TIMER);},30000);
     ring = old.slice(-RING_KEEP);
     if (ring.length && ring[ring.length - 1].seq > seq) seq = ring[ring.length - 1].seq;
   } catch(_){}
-  try { var pend = readJson(KEY_SNAP, null); if (pend) beacon("[KLF] resume pending seq=" + (pend.seq || 0) + " reason=" + (pend.reason || "?")); } catch(_){}
+  try { var pend = readJson(KEY_SNAP, null); if (pend) { if (pend.seq > seq) seq = pend.seq; beacon("[KLF] resume pending seq=" + (pend.seq || 0) + " reason=" + (pend.reason || "?")); } } catch(_){}
 
   // Fehler-Telemetrie (KLT hoert ebenfalls - kein Konflikt)
   try { window.addEventListener("error", function(ev){ try { exception(ev && ev.error || new Error(ev && ev.message || "error"), "window.onerror"); } catch(_){} }); } catch(_){}
@@ -4700,6 +4700,7 @@ setTimeout(function(){clearInterval(window.KL_FF15_TIMER);},30000);
     b.unsafe.sort(function(x, y){ return x - y; });
     if (safe != null && safe > b.safe) b.safe = safe;
     for (var i = 0; i < b.unsafe.length; i++) if (b.unsafe[i] <= b.safe) b.safe = Math.max(0, b.unsafe[i] - 1);   // Crash senkt die Safe-Grenze
+    if (safe != null && b.safe > safe) b.safe = safe;   // nie ueber die gemessene Safe-Grenze behaupten
     b.src = { probeId: (state && state.probeId) || null, result: (unsafeVal != null) ? "crash@" + unsafeVal : "safe@" + safe, ts: Date.now() };
     bounds[kind] = b;
     writeJson(KEY_B, bounds);
@@ -4728,7 +4729,7 @@ setTimeout(function(){clearInterval(window.KL_FF15_TIMER);},30000);
       if (rr && rr.crash) hi = mid; else lo = mid;
     }
     saveState({ probeId: probeId, kind: kind, phase: "done", pending: null });
-    return { kind: kind, safe: lo, unsafe: hi, steps: i + guard, bound: applyBound(kind, lo, hi) };
+    return { kind: kind, safe: lo, unsafe: hi, steps: i + 1 + guard, bound: applyBound(kind, lo, hi) };
   }
 
   // ---- 2) MEMORY-BUDGET-MANAGER ------------------------------------------------
@@ -4862,10 +4863,11 @@ setTimeout(function(){clearInterval(window.KL_FF15_TIMER);},30000);
     if (isKnownUnsafe(cfg.params) && !cfg.canary) return { err: "unsafe parameter without canary", params: cfg.params };
     if (!budgetOk(cfg.estimate || 0)) return { err: "budget", budgetMB: BUDGET_MB, usedKB: trackedKB() };
     var p = probes[cfg.probeId], params = cfg.params || {};
-    var res = null, err = null, attempts = 0, outcomes = {}, nondet = false;
+    var res = null, err = null, attempts = 0, made = 0, outcomes = {}, nondet = false;
     var maxAtt = Math.min(MAX_ATTEMPTS, cfg.attempts || 1);
     var ctx = { hang: false }, wd = null;
     for (attempts = 0; attempts < maxAtt; attempts++) {
+      made++;
       saveState({ probeId: p.id, kind: cfg.kind || "maxIndex", phase: "run", pending: sig(params), attempt: attempts, lo: null, hi: null });
       kltBegin("klo-" + p.id);
       try { if (window.KLF && KLF.snapshot) KLF.snapshot({ reason: "klo:" + p.id }); } catch(_){}
@@ -4892,7 +4894,7 @@ setTimeout(function(){clearInterval(window.KL_FF15_TIMER);},30000);
     nondet = Object.keys(outcomes).length > 1;
     saveState({ probeId: p.id, phase: "done", pending: null });
     return { probeId: p.id, outcome: scores[scores.length - 1].outcome, score: scores[scores.length - 1].score,
-             attempts: attempts, nondeterministic: nondet };
+             attempts: made, nondeterministic: nondet };
   }
   function report(probeId, params, rec, sc){
     var mem = memSnap();

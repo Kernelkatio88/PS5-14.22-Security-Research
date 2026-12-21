@@ -5,6 +5,7 @@ const src = fs.readFileSync(process.argv[2], 'utf8');
 const mCanvas = src.match(/<!-- KL_CANVAS_SCANNER_START -->[\s\S]*?<script>([\s\S]*?)<\/script>/);
 const mCls = src.match(/<!-- KL_CLASS_SCANNER_START -->[\s\S]*?<script>([\s\S]*?)<\/script>/);
 if (!mCanvas || !mCls) { console.log('BLOCK NOT FOUND'); process.exit(1); }
+if (!/KLCanvasScanner/.test(mCanvas[1]) || !/KLClassScanner/.test(mCls[1])) { console.log('WRONG BLOCK CAPTURED'); process.exit(1); }
 
 global.window = global;
 const store = {};
@@ -50,6 +51,8 @@ global.ImageData = function (w, h) { this.data = new Uint8ClampedArray(Math.max(
 global.Path2D = function () { this.lineTo = function () {}; this.addPath = function () {}; };
 global.KL_V9_FIX = { reset: function () {}, triggerUAF: function () { global.alias = ctxStub; return { aliasExists: true }; } };
 global.alias = null;
+// cell 0 uses base 10000: 10002 must be marker idx 2 for it and out of range for cell 1 (base 10100)
+ctxStub.lineWidth = 10002;
 
 eval(mCanvas[1]);
 eval(mCls[1]);
@@ -68,12 +71,25 @@ try {
   out.reset = KLClassScanner.reset();
 } catch (e) { out.clsErr = String(e && e.message); }
 
+const rows = (out.persisted && out.persisted.rows) || [];
 const okCanvas = out.classes && typeof out.classes.ran === 'number' && out.classes.ran > 0 &&
-                 out.sizes && typeof out.sizes.ran === 'number' && out.persisted && Array.isArray(out.persisted.rows) && out.persisted.rows.length > 0 &&
-                 typeof out.persisted.source === 'string';
-const okCls = out.inv && out.inv.done > 0 && out.status && out.status.inv > 0 &&
-              out.invStored && Object.keys(out.invStored).length > 0 && out.cursorStored && out.cursorStored.phase === 1 &&
-              out.reset && out.reset.cleared === true;
+                 out.sizes && typeof out.sizes.ran === 'number' && out.sizes.ran > 0 &&
+                 out.persisted && Array.isArray(out.persisted.rows) && out.persisted.rows.length >= 2 &&
+                 typeof out.persisted.source === 'string' &&
+                 rows.every(function (r) { return typeof r.size === 'number' && r.size > 0; }) &&
+                 rows[0].reclaim === 'yes' && rows[1].reclaim === 'no' &&
+                 beacons.some(function (b) { return /^\[CVS-CLASS\] SUMMARY tag=classes/.test(b); }) &&
+                 beacons.some(function (b) { return /^\[CVS-CLASS\] RECLAIM/.test(b); });
+const invKeys = Object.keys(out.invStored || {});
+const okCls = out.inv && out.inv.done > 0 && out.inv.phase === 1 && out.inv.total > 0 && out.status && out.status.inv > 0 &&
+              invKeys.length > 0 &&
+              invKeys.every(function (k) { const e = out.invStored[k]; return typeof e.className === 'string' && typeof e.category === 'string' && Array.isArray(e.prototypeChain); }) &&
+              invKeys.some(function (k) { return out.invStored[k].hasConstructor; }) &&
+              invKeys.some(function (k) { return out.invStored[k].canInstantiate; }) &&
+              out.cursorStored && out.cursorStored.phase === 1 && out.cursorStored.idx > 0 &&
+              out.reset && out.reset.cleared === true &&
+              !('class_inventory_1422' in store) && !('class_scan_cursor' in store) &&
+              beacons.some(function (b) { return /^\[CLASS-SCAN-START\] phase=1/.test(b); });
 console.log(JSON.stringify({ canvas: { ran: out.classes && out.classes.ran, rows: out.persisted && out.persisted.rows && out.persisted.rows.length, source: out.persisted && out.persisted.source }, cls: { done: out.inv && out.inv.done, inv: out.status && out.status.inv, cursor: out.cursorStored }, errs: [out.canvasErr || null, out.clsErr || null] }));
 console.log('canvas-matrix:', okCanvas ? 'PASS' : 'FAIL');
 console.log('class-inventory:', okCls ? 'PASS' : 'FAIL');

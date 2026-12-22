@@ -1240,7 +1240,7 @@ Kstuff-NG nutzt im Kernel-Walk bereits p_fd@0x48 + fd-Tabelle+8+idx*0x30 (0x3026
 - Quelle: https://zecoxao.github.io/motosquid ('PS5 Galberik Userland 1.0', zecoxao) - oeffentlich, komplett: WebKit-Stufe arw.js (85KB) + native/kernel-Stufe fuer 14.00 (offsets 14.00.js: wk_* Modul-Offsets, Neko.1400-Dump).
 - arw.js erzeugt JS arb R/W ueber FontFace-then-Getter + Canvas-lineDash-Carrier (1700 Contexts) + Fake-CSSFontFace aus ArrayBuffer(192)-Views + gepackten Fake-Properties/Source-Strings -> pack_read_graph(base,address,length). BOOT-Beacon dort: backend=classic-bmalloc.
 - Fuer uns relevant NUR die WebKit-Stufe: sie liefert das fehlende JS-arb-R/W als Einstieg in unsere fertige 13-Stage-Kernel-Kette. Portierbarkeit auf 14.22 offen (Geometrie-Kalibrierung noetig; APIs gegen 14.22 zu mappen).
-- Lokal gespiegelt: C:\Users\Next Level\AppData\Local\Temp\opencode\motosquid\ (main/core/arw/userland/boot/rop/call/arena + 14.00 offsets/calibration).
+- Lokal gespiegelt: C:\Users\<USER>\AppData\Local\Temp\opencode\motosquid\ (main/core/arw/userland/boot/rop/call/arena + 14.00 offsets/calibration).
 
 
 ## 2026-12-20 (motosquid_arw auf 14.22 - Reclaim reproduziert nicht)

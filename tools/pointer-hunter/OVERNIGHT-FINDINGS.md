@@ -3,7 +3,7 @@
 ## 2026-12-21 - Overnight-Audit 1: WebKit-Quellcode-Scan (Semgrep, lokal)
 
 Kontext: PS5 ist aus - keine Konsolen-Tests. Nur Quellcode-Download + statische Analyse.
-Arbeitsverzeichnis: `C:\Users\skydoy\pointer-hunter\webkit\` · Scan-Output: `C:\Users\skydoy\pointer-hunter\semgrep-overnight1.json`
+Arbeitsverzeichnis: `C:\Users\<USER>\pointer-hunter\webkit\` · Scan-Output: `C:\Users\<USER>\pointer-hunter\semgrep-overnight1.json`
 
 ### (a) Geladene Dateien (raw.githubusercontent.com, WebKit/WebKit main)
 
@@ -92,9 +92,9 @@ Der Scan der neuen Dateien liefert **keine echten UAF-Kandidaten**: alle 51 WARN
 
 ### Abgeleitete Hypothesen
 
-H10, H11 - siehe `C:\Users\skydoy\agent-hub\hypotheses.jsonl` (Details dort).
+H10, H11 - siehe `C:\Users\<USER>\agent-hub\hypotheses.jsonl` (Details dort).
 
-hre.js-Pruefung (C:\Users\skydoy\agent-hub): `11 Hypothesen, 2 bestaetigt, 0 Regelverstoesse` (Exit 0).
+hre.js-Pruefung (C:\Users\<USER>\agent-hub): `11 Hypothesen, 2 bestaetigt, 0 Regelverstoesse` (Exit 0).
 
 
 ## Regel-Reparatur + Verifikation (2026-12-21T03:36:08.7388569+00:00)

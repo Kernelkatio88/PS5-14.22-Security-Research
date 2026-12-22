@@ -5,8 +5,8 @@ Für den nächsten Agenten im neuen Chat. Alles hier steht ist gemessen, aus Que
 Regeln: `agent-hub\OPERATOR-RULES.md` (OR-000 GOLDENE REGEL: Tool-Aufrufe NIE als Text an den Nutzer senden - nur echte Aufrufe) und `agent-hub\EVIDENCE-RULE-001.md` (Konsens ist keine Evidenz).
 
 ## 1. Umgebung
-- Windows-PC des Users `skydoy`, Basis `C:\Users\skydoy`
-- Node v24, Python 3.15, Zig 0.17 als C-Compiler (`C:\Users\skydoy\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\ziglang\zig.exe`), Semgrep (`...\Scripts\semgrep.exe`), Pillow 13, WSL Ubuntu (kein gcc, kein passwortloses sudo)
+- Windows-PC des Users `skydoy`, Basis `C:\Users\<USER>`
+- Node v24, Python 3.15, Zig 0.17 als C-Compiler (`C:\Users\<USER>\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\ziglang\zig.exe`), Semgrep (`...\Scripts\semgrep.exe`), Pillow 13, WSL Ubuntu (kein gcc, kein passwortloses sudo)
 
 ## 2. Infrastruktur
 - **Bridge**: `ps5-bridge\bridge-portable.js`, `127.0.0.1:8087`, Token `<BRIDGE-TOKEN>`

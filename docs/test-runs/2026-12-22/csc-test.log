@@ -1,0 +1,4 @@
+{"canvas":{"ran":2,"rows":4,"source":"tzone-16"},"cls":{"done":40,"inv":40,"cursor":{"phase":1,"idx":40}},"errs":[null,null]}
+canvas-matrix: PASS
+class-inventory: PASS
+PASS-ALL

@@ -1,0 +1,16 @@
+scan ran to max: PASS
+anomaly recorded: PASS
+anomaly beaconed: PASS
+done beaconed: PASS
+scan uses configured delay: PASS
+all anomalies are transform: PASS
+crashed mid-scan: PASS
+resumed after crash: PASS
+auto-resume waits 2s: PASS
+anomalies survive crash: PASS
+same seed, same run: PASS
+different seed, different run: PASS
+stop halts scan: PASS
+corrupt state tolerated: PASS
+anomaly list capped: PASS
+ALL: PASS

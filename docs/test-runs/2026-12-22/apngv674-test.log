@@ -1,0 +1,2 @@
+{"rows":11,"stableRuns":true,"v7":{"ptr":100,"candTotal":113,"cands64":113,"foreign":16,"hexFullLen":32,"oobStart":{"x":25,"y":0,"off":100},"best":"0x000000ff55cc33ff"},"export":{"cands":113,"high32NonZero":69,"chunks":1,"summary":{"id":"V7-apngHidden","state":"decoded","candTotal":113,"stored":113,"high32NonZero":69,"high32Zero":44,"pageAligned":64,"foreign":16,"oobStart":{"x":25,"y":0,"off":100}},"candLines":69,"chunkLines":1},"userAt100":true,"raw32At200":true,"hiNzAt304":true}
+PASS-APNGV674-EXPORT

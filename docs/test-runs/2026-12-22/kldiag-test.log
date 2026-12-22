@@ -1,0 +1,15 @@
+stuck at mab: PASS
+mab marked DIED: PASS
+queue finished: PASS
+summaries survived reboot: PASS
+beacons DIED: PASS
+beacon result gate: PASS
+beacons done: PASS
+mab only once: PASS
+throw captured: PASS
+rejection captured: PASS
+then-err captured: PASS
+null summary: PASS
+string summary truncated: PASS
+error queue finished: PASS
+ALL: PASS

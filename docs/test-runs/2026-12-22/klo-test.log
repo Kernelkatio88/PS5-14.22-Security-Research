@@ -1,0 +1,21 @@
+module: PASS {"version":"v1"}
+registry: PASS {"missing":[]}
+bounds set/get: PASS {"gc":{"rounds":4,"delay":100,"src":"unit"}}
+bisection: PASS {"safe":69376,"unsafe":70336,"steps":13,"calls":13}
+bisection no crash: PASS {"kind":"maxLen","safe":3,"unsafe":null,"steps":3,"bound":{"safe":3,"unsafe":[],"src":{"probeId":"no-crash","result":"safe@3","ts":1797900929943}}}
+bisection lowers safe bound: PASS {"measuredSafe":39328,"storedSafe":39328,"unsafe":40336}
+scoring: PASS {"crash":120,"marker":80,"exc":61,"gc":50,"hang":30,"surv":10}
+scoring terms: PASS {"crash2":120,"exc3s":61}
+classify precedence: PASS
+dead-end: PASS {"pruned":0,"tail":["exception","exception","exception"]}
+dead-end boundary kept: PASS
+dead-end boundary pruned: PASS
+resume: PASS {"verdict":"crash_reload","pending":200000,"safe":40335}
+resume clean: PASS {"verdict":"clean"}
+budget gate: PASS {"before":false,"err":"budget","after":true}
+cleanup: PASS {"cleaned":2,"gc":{"supported":true,"collected":null,"pending":true}}
+canary guard: PASS {"at":"unsafe parameter without canary"}
+retry attempts made: PASS {"attempts":2,"nondet":true,"outcome":"survived_normal"}
+status: PASS {"probes":["bad","bad2","alt"],"budgetMB":200}
+beacons small: PASS {"n":13}
+KLO: 20 pass, 0 fail

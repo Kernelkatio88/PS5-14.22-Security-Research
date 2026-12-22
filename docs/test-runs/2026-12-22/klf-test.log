@@ -1,0 +1,31 @@
+module: PASS {"version":"v1"}
+registry: PASS {"missing":[]}
+ring overflow: PASS {"size":2000,"first":"t104","last":"flush3","seq":2105}
+ring persist 200: PASS {"n":200,"lastSeq":2104,"ringLast":2105}
+snapshot/resume: PASS {"reason":"unit","second":false}
+diff: PASS {"changedY":["2","9"],"addedFresh":"3"}
+diff removed: PASS {"gone":"3"}
+hex scan: PASS {"len":15,"hits":[["MARK",3],["PPROBE",9]]}
+hex string input: PASS {}
+instrument passthrough: PASS {"recs":1}
+instrument error: PASS {"same":true,"rec":{"name":"unit.throw","ms":0,"seq":2106,"err":"Error: boom"}}
+instrument non-fn: PASS
+object ids stable: PASS {"a":1,"b":1,"c":2}
+value hex/dec/parity: PASS {"name":"v","form":"number","ms":0,"dec":1.5,"hex":"0x3ff8000000000000","parity":0}
+objectId primitive: PASS
+value odd parity: PASS {"parity":1,"hex":"0x3ff4cccccccccccd"}
+value string: PASS {"name":"vStr","form":"string","ms":0,"len":3,"hex":"616263","parity":1}
+value object: PASS {"obj":1,"id":1}
+klf_objects: PASS {"ids":[1,2]}
+find: PASS {"n":1,"hit":{"seq":2106,"tag":"instrument","stage":"unit.fn"}}
+stage ledger: PASS {"idx":0,"parity":0,"bytes":576}
+klass default n: PASS {"cls":"x","n":1,"bytes":10}
+headroom no KLMEM: PASS {"err":"no KLMEM"}
+headroom with KLMEM: PASS
+beacons small: PASS {"n":2}
+beacon throttle: PASS {"after100ms":1,"after350ms":2}
+reload ring restored: PASS {"size":201,"first":1913,"persistedFirst":1913}
+reload pending beacon: PASS ["[KLF] resume pending seq=2117 reason=reload","[KLF] boot seq=2118 {\"v\":\"v1\",\"ring\":200,\"seq\":2117}"]
+reload seq monotonic: PASS {"snapSeq":2117,"newSeq":2118,"persistedSeq":2112}
+resume after reload: PASS {"reason":"reload"}
+KLF: 30 pass, 0 fail

@@ -1,0 +1,2 @@
+{"ok":true,"gbaseHit":true,"summary":{"variant":"V1-attr100k","state":"parsed","foreign":6,"ptrcands":1,"classes":{"gbase":1,"p":1},"best_kind":"gbase","best_hex":"0x0000000800123450","crash_likely":true}}
+PASS-XML-GBASE

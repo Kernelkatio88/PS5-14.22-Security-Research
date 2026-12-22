@@ -1,0 +1,23 @@
+add tracked: PASS
+budget ok: PASS
+budget low: PASS
+release tracked: PASS
+peak survives release: PASS
+release unknown noop: PASS
+add default n: PASS
+budget boundary strict: PASS
+budget default 96MB: PASS
+checkpoint resume: PASS
+checkpoint beacon: PASS
+checkpoint survives reload: PASS
+headroom 1MB: PASS
+headroom beacon: PASS
+headroom fail: PASS
+class probe: PASS
+class beacon: PASS
+class done checkpoint: PASS
+class probe failure branch: PASS
+resume corrupt: PASS
+clear returns cleared: PASS
+checkpoint cleared: PASS
+ALL: PASS

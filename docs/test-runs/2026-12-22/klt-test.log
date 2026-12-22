@@ -1,0 +1,19 @@
+fresh boot clean: PASS
+died classified: PASS
+hang timer marks: PASS
+hang timer classified: PASS
+hang timer noop after end: PASS
+clean end: PASS
+hang classified: PASS
+oom note attached: PASS
+oom note consumed: PASS
+pagehide cleans: PASS
+repro score: PASS
+trace kinds: PASS
+history died FAIL: PASS
+history end PASS: PASS
+end without pending errs: PASS
+repro empty: PASS
+repro limit: PASS
+exception traced: PASS
+ALL: PASS

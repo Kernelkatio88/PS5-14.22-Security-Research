@@ -1,0 +1,5 @@
+{"oracle":{"survived":5,"steps":5,"maxStep2":2},"worker":{"started":true,"terminated":true,"defaultMs":5000},"report":{"chunks":3,"maxLine":219,"enc":"txt"}}
+oracle: PASS
+worker: PASS
+report: PASS
+PASS-ALL

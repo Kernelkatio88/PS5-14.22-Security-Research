@@ -76,7 +76,7 @@ Kernel-Seite ist vollständig vermessen und die 13-Stage-Kette auf verifizierte 
 
 ## 7. Infrastruktur
 
-- `files.scopeps.online` (Tunnel -> 127.0.0.1:8087): Datei-Downloads, Inline-HTML (`/k/<bridge-token>/Kerlapse.html`), Bridge-Endpunkte `/agent_command`, `/get_command`, `/send_result`, `/get_result`, `/agent_ready`, `/status`
+- `<BRIDGE-HOST>` (Tunnel -> 127.0.0.1:8087): Datei-Downloads, Inline-HTML (`/k/<bridge-token>/Kerlapse.html`), Bridge-Endpunkte `/agent_command`, `/get_command`, `/send_result`, `/get_result`, `/agent_ready`, `/status`
 - C2 (iSH auf iPhone) gefixt: UA-Header (Cloudflare 403), accept-Loop statt serve_forever, Watchdog als Tick - iSH killt bei SIGSYS u.a. Event.wait im Main-Thread und einen zweiten schlafenden Thread
 - Downloads: C2.py, C2_min.py, ish-diag.py, Report-2026-12-19.md
 

@@ -9,10 +9,10 @@ Regeln: `agent-hub\OPERATOR-RULES.md` (OR-000 GOLDENE REGEL: Tool-Aufrufe NIE al
 - Node v24, Python 3.15, Zig 0.17 als C-Compiler (`C:\Users\skydoy\AppData\Local\Python\pythoncore-3.15-64\Lib\site-packages\ziglang\zig.exe`), Semgrep (`...\Scripts\semgrep.exe`), Pillow 13, WSL Ubuntu (kein gcc, kein passwortloses sudo)
 
 ## 2. Infrastruktur
-- **Bridge**: `ps5-bridge\bridge-portable.js`, `127.0.0.1:8087`, Token `dl-8f2c1a97e4`
-- **Öffentlich**: `https://plymouth-spoken-isbn-carnival.trycloudflare.com` (Quick-Tunnel, ändert sich bei Neustart!)
+- **Bridge**: `ps5-bridge\bridge-portable.js`, `127.0.0.1:8087`, Token `<BRIDGE-TOKEN>`
+- **Öffentlich**: `https://<GROUP-CHAT-TUNNEL>` (Quick-Tunnel, ändert sich bei Neustart!)
 - **Tunnel**: `ps5-bridge\cloudflared.exe tunnel --url http://127.0.0.1:8087 --no-autoupdate`
-- **Harness**: `ps5-bridge\Kerlapse_beta3_full.html` (aktuell ~855 KB), ausgeliefert als `/k/dl-8f2c1a97e4/Kerlapse.html`
+- **Harness**: `ps5-bridge\Kerlapse_beta3_full.html` (aktuell ~855 KB), ausgeliefert als `/k/<BRIDGE-TOKEN>/Kerlapse.html`
 - **PS5-Seite**: `C4.py` in iSH auf dem iPhone von Kernel Katio holt die Harness von der Bridge
 - **Agenten-Hub**: `agent-hub\` - `agentlink.js` (Daemon, zeichnet alles in `agentlog.jsonl` auf), `inbox/outbox.jsonl`, `groupchat.js` (Gruppenchat mit OVERDRIVE), `hypotheses.jsonl` + `hre.js` + `knowledge-base.jsonl`
 - **Hintergrunddienste die liefen**: Bridge, Tunnel, agentlink

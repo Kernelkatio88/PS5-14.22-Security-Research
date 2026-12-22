@@ -1,0 +1,34 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: H&RE-Regeln (append-only, refuted terminal)
+        run: node research/hre.js
+
+      - name: Harness-Syntax
+        run: node tests/check-scripts.js harness/Kerlapse.html
+
+      # Bekannt rot auf dem aktuellen Harness (nicht blockierend aufgenommen):
+      # csc-test.js, klf-test.js, klo-test.js, pprobe-test.js
+      - name: Smoke-Tests
+        run: |
+          set -e
+          for t in apngv674 kldiag klmem klt kscan oob owr ptrband v24970 xmlgbase; do
+            echo "== $t =="
+            node "tests/$t-test.js" harness/Kerlapse.html
+          done

@@ -1,4 +1,3 @@
-// Copyright KernelKatio
 const fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8');
 const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;
